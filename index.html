@@ -1,60 +1,191 @@
 <!doctype html>
-<html>
-<meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+<html lang="en">
 <head>
- <title>jsPacker</title>
- <meta charset="utf-8">
- <meta name="author" content="Oathan Rex">
- <link rel="stylesheet" href="offline/css/style.css" media="all">
- <link rel="icon" href="favicon.ico" type="image/x-icon">
- <script src="offline/js/my.js"></script>
- <meta name="description" content="A Javascript compressor.">
- <meta name="keywords" content="packer,javascript,compressor,obfuscator">
- <link rel="stylesheet" href="packer.css" media="screen, projection">
- <script src="base2-load.js"></script>
- <script src="Packer.js"></script>
- <script src="Words.js"></script>
- <script src="bindings.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JS Packer Online — Dean Edwards JavaScript Compressor &amp; Base62 Packer</title>
+  <meta name="description" content="Free client-side JavaScript packer and compressor built on the Dean Edwards Packer 3.0 engine. Shrink variable names, apply Base62 encoding, and compress JS locally in your browser." />
+  <meta name="keywords" content="js packer, javascript packer, dean edwards packer, javascript compressor online, base62 js packer, pack javascript code" />
+  <meta name="author" content="Oathan Rex" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://oathanrex.github.io/jsPacker/" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <meta name="theme-color" content="#0f121a" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://oathanrex.github.io/jsPacker/" />
+  <meta property="og:title" content="JS Packer Online — Dean Edwards JavaScript Compressor" />
+  <meta property="og:description" content="Compress and pack JavaScript locally using Dean Edwards Packer with Base62 encoding and variable shrinking. Zero server uploads." />
+  <meta property="og:image" content="https://oathanrex.github.io/jsPacker/og-image.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JS Packer Online — Dean Edwards JavaScript Compressor" />
+  <meta name="twitter:description" content="Browser-native JavaScript compression and Base62 packing tool with instant size reduction stats." />
+  <meta name="twitter:image" content="https://oathanrex.github.io/jsPacker/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://oathanrex.github.io/jsPacker/#webapp",
+        "name": "JS Packer Online",
+        "url": "https://oathanrex.github.io/jsPacker/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "All",
+        "description": "Client-side JavaScript compression and Base62 packing utility based on the Dean Edwards Packer algorithm.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Oathan Rex", "url": "https://oathanrex.github.io/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://oathanrex.github.io/jsPacker/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does JS Packer do to JavaScript source code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "JS Packer strips whitespace and comments, optionally shortens local variable identifiers, and encodes repeated tokens into a Base62 eval(function(p,a,c,k,e,d)...) wrapper for compact delivery."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I unpack or reverse a packed JavaScript file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To reverse packed scripts or inspect obfuscated eval wrappers, open JSUnpacker Studio at https://oathanrex.github.io/jsUnpacker/."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f121a;
+      --surface: #171c28;
+      --surface-2: #1f2636;
+      --border: #2e384d;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.86rem; }
+    h1 { margin: 1.5rem 0 0.5rem; font-size: clamp(1.6rem, 3.4vw, 2.25rem); line-height: 1.2; }
+    .lead { margin: 0 0 1.25rem; color: var(--muted); max-width: 70ch; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+    .panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 0.45rem; }
+    textarea {
+      width: 100%; min-height: 270px; padding: 0.85rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.86rem; resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 1rem 0; }
+    .checks, .btns { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .chk {
+      display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem;
+      background: var(--surface-2); border: 1px solid var(--border); padding: 0.42rem 0.75rem; border-radius: 8px; cursor: pointer;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--fg);
+      border-radius: 8px; padding: 0.5rem 0.9rem; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status { font-family: ui-monospace, monospace; font-size: 0.82rem; color: #93c5fd; min-height: 1.25rem; }
+    .status.err { color: #fca5a5; }
+    .docs { margin-top: 1.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.35rem; }
+    .docs h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+    footer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+  </style>
 </head>
 <body>
-<header>
- <h1 class="home">jsPacker</h1>
- <nav>
-  <ul>
-	        <li><a href="https://oathanrex.blogspot.com/">Home</a></li>
-		<li><a href="https://oathanrex.github.io/jsUnpacker/">jsUnpacker</a></li>
-	  </ul>
- </nav>
-</header>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Primary">
+      <a href="https://oathanrex.github.io/" style="font-weight:700;color:var(--fg);">Oathan Rex / Developer Tools</a>
+      <div class="nav-links">
+        <a href="https://oathanrex.github.io/projects.html">All Tools</a>
+        <a href="https://oathanrex.github.io/jsUnpacker/">JS Unpacker &amp; Deobfuscator</a>
+        <a href="https://oathanrex.github.io/base64-tools/">Base64 Tools</a>
+        <a href="https://github.com/oathanrex/jsPacker">GitHub</a>
+      </div>
+    </nav>
 
-<h2><span class="description">A JavaScript Compressor.</span> <span class="version">version 3.0</span></h2>
-<hr class="short">
-<form class="disabled" id="form" method="post">
- <p id="help"><a href="usage/index.html">Help</a></p>
- <p><label class="paste">Paste:</label><br>
-  <textarea id="input" name="input" rows="10" cols="80" disabled></textarea></p>
- <p id="controls">
-  <label for="base62">Base62 encode
-   <input type="checkbox" id="base62" name="base62" value="1" disabled></label><br>
-  <label for="shrink">Shrink variables
-   <input type="checkbox" id="shrink" name="shrink" value="1" disabled></label>
- </p>
- <p class="form-buttons" id="input-buttons">
-  <input type="file" id="upload-script" name="upload" disabled>
-  <button type="button" id="load-script" disabled>Load</button>
-  <button type="button" id="clear-all" disabled>Clear</button>
-  <button type="button" id="pack-script" disabled>Pack</button>
- </p>
- <p><label class="copy">Copy:</label>
-  <textarea id="output" name="output" rows="10" cols="80" readonly disabled></textarea></p>
- <p id="message" class="error">disabled</p>
- <p class="form-buttons" id="output-buttons">
-  <button type="submit" id="save-script" disabled>Save</button>
-  <button type="button" id="decode-script" disabled>Decode</button>
- </p>
-</form>
-<footer>
- <p>Copyright © 2004-2021 Oathan Rex. All rights reserved.</p>
-</footer>
+    <header>
+      <h1>JS Packer Online — Dean Edwards JavaScript Compressor</h1>
+      <p class="lead">Compress and pack JavaScript source code locally in your browser using the classic Dean Edwards Packer 3.0 algorithm with Base62 dictionary encoding and local variable shrinking. Need to unpack or reverse packed code? Open <a href="https://oathanrex.github.io/jsUnpacker/">JSUnpacker Studio</a>.</p>
+    </header>
+
+    <main class="panel">
+      <div class="controls">
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="base62" checked /> Base62 encode</label>
+          <label class="chk"><input type="checkbox" id="shrink" /> Shrink variables</label>
+        </div>
+        <div class="btns">
+          <label class="btn" style="margin:0;">Load .js<input type="file" id="uploadScript" accept=".js,.mjs,.txt" hidden /></label>
+          <button type="button" id="loadSample" class="btn">Sample</button>
+          <button type="button" id="clearAll" class="btn">Clear</button>
+          <button type="button" id="packBtn" class="btn primary">Pack Script</button>
+        </div>
+      </div>
+
+      <div class="panes">
+        <div>
+          <label for="inputCode">Source JavaScript</label>
+          <textarea id="inputCode" spellcheck="false" placeholder="Paste JavaScript source code here..."></textarea>
+        </div>
+        <div>
+          <label for="outputCode">Packed JavaScript Output</label>
+          <textarea id="outputCode" spellcheck="false" readonly placeholder="Packed script appears here..."></textarea>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-bottom:0;">
+        <div id="statusMsg" class="status" role="status" aria-live="polite">Ready</div>
+        <div class="btns">
+          <button type="button" id="copyBtn" class="btn" disabled>Copy Output</button>
+          <button type="button" id="downloadBtn" class="btn" disabled>Download .pack.js</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="docs">
+      <h2>How JS Packer Compresses Scripts</h2>
+      <p>Without Base62 enabled, JS Packer runs comment stripping, whitespace minification, and optional short-name replacement for local parameters and variables. With Base62 encoding enabled, repeated tokens are indexed into a compact dictionary and unpacked at load time via a self-contained browser bootstrapper.</p>
+      <p>Keep original un-packed source files under version control. To inspect or deobfuscate packed payloads from legacy projects, switch directly to <a href="https://oathanrex.github.io/jsUnpacker/">JSUnpacker Studio</a>.</p>
+    </section>
+
+    <footer>
+      <span>100% Browser Execution • Powered by Dean Edwards Packer 3.0</span>
+      <span><a href="https://oathanrex.github.io/">oathanrex.github.io</a> • <a href="https://oathanrex.github.io/jsUnpacker/">Unpack JS</a></span>
+    </footer>
+  </div>
+
+  <script src="offline/js/my.js"></script>
+  <script src="Packer.js"></script>
+  <script src="Words.js"></script>
+  <script src="js/packer-ui.js"></script>
 </body>
 </html>
